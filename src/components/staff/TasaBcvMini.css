@@ -1,0 +1,77 @@
+/* =================================================================
+   Tasa BCV — mini widget para StaffNavbar (barra superior del staff)
+   Prefijo: snb-tasa. Barra de 60px: diseño compacto, solo valor +
+   flecha simple arriba/abajo con % de variación.
+   ================================================================= */
+
+.snb-tasa {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ldep-border, #e6eaf1);
+  background: #fff;
+  color: var(--ldep-text, #16233a);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.snb-tasa__label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.snb-tasa__var {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.snb-tasa__var--sube {
+  background: rgba(18, 165, 148, 0.12);
+  color: #12a594;
+}
+
+.snb-tasa__var--baja {
+  background: rgba(213, 72, 62, 0.12);
+  color: #d32f2f;
+}
+
+.snb-tasa__valor {
+  margin: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.snb-tasa__unidad {
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.6;
+  margin-left: 2px;
+}
+
+.snb-tasa--vieja {
+  opacity: 0.7;
+}
+
+/* En móvil la barra ya está cargada (menú, depto, campana, usuario):
+   la tasa se oculta y se sigue viendo en el dashboard. */
+@media (max-width: 640px) {
+  .snb-tasa {
+    display: none;
+  }
+}

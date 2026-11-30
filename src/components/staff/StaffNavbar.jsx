@@ -7,6 +7,7 @@ import staffApi from '../../api/staffAxios'
 import { safeSetItem } from '../../utils/safeStorage'
 import StaffCampanaNotificaciones from './StaffCampanaNotificaciones'
 import BotonInstalarStaff from './BotonInstalarStaff'
+import TasaBcvMini from './TasaBcvMini'
 import './StaffNavbar.css'
 
 // ---------------------------------------------------------------
@@ -168,6 +169,8 @@ function StaffNavbar({ departamento = '', onAbrirMenu = null }) {
       </div>
 
       <div className="snb-derecha">
+        <TasaBcvMini />
+
         <StaffCampanaNotificaciones />
 
         <div className="snb-usuario" ref={menuRef}>

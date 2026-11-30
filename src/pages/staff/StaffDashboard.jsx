@@ -21,6 +21,7 @@ import { useStaffBadges } from '../../context/StaffBadgesContext'
 import { usePushStaff } from '../../hooks/usePushStaff'
 import { DEPARTAMENTOS, MODULOS } from '../../components/staff/NavStaff'
 import StaffNavbar from '../../components/staff/StaffNavbar'
+import CalculadoraTasa from '../../components/staff/CalculadoraTasa'
 import staffApi from '../../api/staffAxios'
 import { formatearFechaCorta, formatearTasa, formatearUSD } from '../../utils/formato'
 import {
@@ -550,6 +551,8 @@ function StaffDashboard() {
             </div>
           </section>
         )}
+
+        <CalculadoraTasa />
 
         <section className="sd-seccion" aria-labelledby="sd-t-espacio">
           <h2 id="sd-t-espacio" className="sd-seccion__titulo">Tu espacio</h2>

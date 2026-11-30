@@ -1,0 +1,146 @@
+/* =================================================================
+   Calculadora de tasa BCV — StaffDashboard (debajo de Acciones rápidas)
+   Prefijo: sd-calc. Reusa los tokens de StaffDashboard.css (sd-*).
+   ================================================================= */
+
+.sd-calculadora {
+  margin-top: 24px;
+}
+
+.sd-calc__tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--sd-surface);
+  border: 1px solid var(--sd-border);
+  box-shadow: 0 1px 2px rgba(26, 26, 58, 0.04);
+}
+
+.sd-calc__fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sd-calc__label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sd-text-muted);
+  white-space: nowrap;
+}
+
+.sd-calc__input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--sd-border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--sd-text);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.sd-calc__input:focus {
+  border-color: var(--sd-azul);
+  outline: 2px solid var(--sd-azul);
+  outline-offset: 1px;
+}
+
+.sd-calc__rapidos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sd-calc__btn-rapido {
+  padding: 6px 12px;
+  border: 1px solid var(--sd-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--sd-text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sd-calc__btn-rapido:hover {
+  background: var(--sd-azul);
+  color: #fff;
+  border-color: var(--sd-azul);
+}
+
+.sd-calc__resultado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+  border-top: 1px solid var(--sd-border);
+}
+
+.sd-calc__resultado__label {
+  font-size: 0.8rem;
+  color: var(--sd-text-muted);
+}
+
+.sd-calc__resultado__valor {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--sd-indigo);
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+
+.sd-calc__btn-copiar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--sd-border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--sd-azul);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.sd-calc__btn-copiar:hover:not(:disabled) {
+  background: var(--sd-azul);
+  color: #fff;
+  border-color: var(--sd-azul);
+}
+
+.sd-calc__btn-copiar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.sd-calc__aviso {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #B3261E;
+}
+
+@media (max-width: 640px) {
+  .sd-calc__resultado {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .sd-calc__btn-copiar {
+    align-self: flex-start;
+  }
+}
