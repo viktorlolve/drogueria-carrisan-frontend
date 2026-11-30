@@ -8,7 +8,7 @@ import './StaffEnlazarProductos.css'
 const PROVEEDORES = [
   { id: 'cobeca', nombre: 'COBECA' },
   { id: 'drovencentro', nombre: 'Drovencentro' },
-  { id: 'med-importados', nombre: 'MED IMPORTADOS' },
+  { id: 'med-importados', nombre: 'DROTAFARMA' },
   { id: 'bioglass', nombre: 'BIOGLASS' },
   { id: 'bc-group', nombre: 'BC GROUP' },
 ]

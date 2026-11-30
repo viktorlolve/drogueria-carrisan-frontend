@@ -21,7 +21,7 @@ const NOMBRES_PROVEEDOR = {
   drovencentro: 'Drovencentro',
   bioglass: 'BIOGLASS',
   'bc-group': 'BC GROUP',
-  'med-importados': 'MED IMPORTADOS',
+  'med-importados': 'DROTAFARMA',
 }
 
 // Nombre del producto de forma totalmente defensiva. El backend devuelve

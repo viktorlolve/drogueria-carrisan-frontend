@@ -62,10 +62,75 @@ function obtenerEtiquetaDescuento(descuento) {
   return 'Descuento'
 }
 
+// ── Personalización de tiempo de entrega por laboratorio ────────────────────
+// Se identifica por coincidencia de subcadena (case-insensitive, sin acentos).
+const LAB_TAGUAPIREFARMA = 'taguapirefarma'
+const LAB_BIOGLASS = 'bioglass'
+
+function normalizarTexto(t = '') {
+  return t
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '')
+}
+
+function esLaboratorio(nombre = '', clave) {
+  return normalizarTexto(nombre).includes(clave)
+}
+
+// Días hábiles hasta el próximo jueves (TAGUAPIREFARMA despacha los jueves).
+// Reglas acordadas:
+//   lunes   → 3 días hábiles
+//   martes  → 2 días hábiles
+//   miércoles → 1 día hábil
+//   jueves  → 4 días hábiles (próximo jueves de la semana siguiente)
+//   viernes → 4 días hábiles (próximo jueves de la semana siguiente)
+function diasHabilesHastaJueves(fecha = new Date()) {
+  const dia = fecha.getDay() // 0=domingo, 1=lunes, ..., 4=jueves, 5=viernes, 6=sábado
+
+  if (dia === 4 || dia === 5) return 4
+
+  let dias = 0
+  let actual = new Date(fecha)
+  while (true) {
+    actual.setDate(actual.getDate() + 1)
+    const d = actual.getDay()
+    if (d >= 1 && d <= 5) {
+      dias++
+      if (d === 4) break
+    }
+  }
+  return dias
+}
+
 // Franja horaria → mensaje de entrega. El tramo 11am-12pm (no cubierto
 // explícitamente) lo dejé dentro del bloque de "1 hora" (11am-3pm).
-function obtenerMensajeEntrega(disponible) {
+function obtenerMensajeEntrega(disponible, laboratorio = '') {
   if (!disponible) return 'Se despachará cuando esté disponible'
+
+  // --- Personalización: TAGUAPIREFARMA (despacho los jueves) ---
+  if (esLaboratorio(laboratorio, LAB_TAGUAPIREFARMA)) {
+    const d = diasHabilesHastaJueves()
+    return (
+      <>
+        <span>Se despacha el próximo jueves </span>
+        <strong>({d} días hábiles)</strong>
+      </>
+    )
+  }
+
+  // --- Personalización: BIOGLASS (siempre 3 días hábiles) ---
+  if (esLaboratorio(laboratorio, LAB_BIOGLASS)) {
+    return (
+      <>
+        <span>Entrega en </span>
+        <strong>3 días hábiles</strong>
+      </>
+    )
+  }
+
+  // --- Fallback: franja horaria estándar ---
   const hora = new Date().getHours()
   if (hora >= 7 && hora < 11) return (<><span>Entrega en </span><strong>30 a 45 min</strong></>)
   if (hora >= 11 && hora < 15) return (<><span>Entrega en </span><strong>1 hora</strong></>)
@@ -366,7 +431,7 @@ function ProductCard({ producto, tasaVes, variante = 'vertical' }) {
               <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" className="pcard__delivery-rayo">
                 <path d="M13 2 3 14h7l-1 8 11-14h-7l1-6Z" />
               </svg>
-              {obtenerMensajeEntrega(producto.disponible)}
+              {obtenerMensajeEntrega(producto.disponible, producto.laboratorio || producto.marcas?.nombre)}
             </p>
             <p className="pcard__delivery-pickup">{obtenerMensajeRetiro()}</p>
           </div>
