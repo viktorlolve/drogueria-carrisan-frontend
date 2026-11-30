@@ -127,7 +127,7 @@
 .scc-aging-badge--0-30 { background: var(--stf-teal-suave, #E6F6F3); color: var(--stf-teal-fuerte, #0E8577); }
 .scc-aging-badge--31-60 { background: var(--stf-aviso-suave, #FFF4E0); color: var(--stf-aviso, #B45309); }
 .scc-aging-badge--61-90 { background: #FFE8D6; color: #C2410C; }
-.scc-aging-badge--90\+ { background: var(--stf-error-suave, #FDECEC); color: var(--stf-error, #B3261E); }
+.scc-aging-badge--mas90 { background: var(--stf-error-suave, #FDECEC); color: var(--stf-error, #B3261E); }
 
 .scc-texto-negativo { color: var(--stf-error, #B3261E); }
 

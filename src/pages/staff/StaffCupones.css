@@ -153,29 +153,42 @@
 
 .cup-vacio { color: #6B7280; font-size: 0.85rem; }
 
-.cup-tabla-wrap { overflow-x: auto; }
-
-.cup-tabla {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.82rem;
+/* Lista de cupones: antes tabla de 6 columnas, ahora tarjetas (cup-lista/
+   cup-card). cup-tabla__codigo y cup-tabla__delete se reutilizan tal cual
+   dentro de la tarjeta. */
+.cup-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.cup-tabla th,
-.cup-tabla td {
-  text-align: left;
-  padding: 10px 10px;
-  border-bottom: 1px solid #F0EFE9;
-  white-space: nowrap;
+.cup-card {
+  background: #fff;
+  border: 1px solid #E7E5DE;
+  border-radius: 12px;
+  padding: 12px 14px;
 }
 
-.cup-tabla th {
-  font-weight: 700;
+.cup-card-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.cup-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 0.78rem;
   color: #6B7280;
-  background: #FAFAF7;
+  margin-bottom: 10px;
 }
 
-.cup-tabla__acciones { text-align: right !important; }
+.cup-card-eliminar {
+  width: 100%;
+}
 
 .cup-tabla__codigo {
   display: flex;

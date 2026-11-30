@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import staffApi from '../../api/staffAxios'
 import LayoutDepartamento from '../../components/staff/LayoutDepartamento'
 import './StaffComercial.css'
+import './StaffPreciosLista.css'
 import { useStaffUI } from '../../hooks/useStaffUI'
 import StaffEstado from '../../components/staff/StaffEstado'
 
@@ -205,77 +206,155 @@ function StaffPrecios() {
         {cargando ? (
           <StaffEstado tipo="cargando" filas={5} />
         ) : (
-          <div className="sp-table-wrap">
-            <table className="sp-table">
-              <thead>
-                <tr>
-                  <th>
-                    <input
-                      type="checkbox"
-                      checked={productos.length > 0 && seleccion.length === productos.length}
-                      onChange={(e) => setSeleccion(e.target.checked ? productos.map((p) => p.id) : [])}
-                    />
-                  </th>
-                  <th onClick={() => toggleSort('nombre')} className="sp-sortable">
-                    Nombre {sort === 'nombre_asc' ? '↑' : sort === 'nombre_desc' ? '↓' : ''}
-                  </th>
-                  <th>Laboratorio</th>
-                  <th>Línea / Forma</th>
-                  <th onClick={() => toggleSort('precio')} className="sp-sortable">
-                    Precio USD {sort === 'precio_asc' ? '↑' : sort === 'precio_desc' ? '↓' : ''}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {productos.map((p) => (
-                  <tr key={p.id}>
-                    <td>
+          <>
+            {/* Desktop/tablet (≥768px): tabla densa — es una herramienta de
+                edición masiva (checkbox + precio en línea + aplicar en lote),
+                y convertirla en tarjetas ahí perdería la eficiencia para la
+                que está pensada. */}
+            <div className="sp-table-wrap sp2-vista-tabla">
+              <table className="sp-table">
+                <thead>
+                  <tr>
+                    <th>
                       <input
                         type="checkbox"
-                        checked={seleccion.includes(p.id)}
-                        onChange={() => toggleSeleccion(p.id)}
+                        checked={productos.length > 0 && seleccion.length === productos.length}
+                        onChange={(e) => setSeleccion(e.target.checked ? productos.map((p) => p.id) : [])}
                       />
-                    </td>
-                    <td className="sp-nombre">
-                      <div>{p.nombre_comercial}</div>
-                      {p.molecula && <div className="sp-mol">{p.molecula}</div>}
-                    </td>
-                    <td>{p.laboratorio}</td>
-                    <td>
-                      <span className="spc-badge">{p.linea || '-'}</span>{' '}
-                      <span className="spc-badge">{p.forma || '-'}</span>
-                    </td>
-                    <td className="sp-precio">
-                      {precioEditando.id === p.id ? (
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          autoFocus
-                          className="sp-input-inline"
-                          value={precioEditando.valor}
-                          onChange={(e) => setPrecioEditando({ id: p.id, valor: e.target.value })}
-                          onBlur={() => guardarPrecioInline(p.id)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') guardarPrecioInline(p.id)
-                            if (e.key === 'Escape') setPrecioEditando({ id: null, valor: '' })
-                          }}
-                        />
-                      ) : (
-                        <button
-                          className="sp-precio-btn"
-                          onClick={() => setPrecioEditando({ id: p.id, valor: p.precio_usd != null ? String(p.precio_usd) : '' })}
-                          title="Editar precio"
-                        >
-                          {p.precio_usd != null ? `$${formato(p.precio_usd)}` : 'Sin precio'}
-                        </button>
-                      )}
-                    </td>
+                    </th>
+                    <th onClick={() => toggleSort('nombre')} className="sp-sortable">
+                      Nombre {sort === 'nombre_asc' ? '↑' : sort === 'nombre_desc' ? '↓' : ''}
+                    </th>
+                    <th>Laboratorio</th>
+                    <th>Línea / Forma</th>
+                    <th onClick={() => toggleSort('precio')} className="sp-sortable">
+                      Precio USD {sort === 'precio_asc' ? '↑' : sort === 'precio_desc' ? '↓' : ''}
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {productos.map((p) => (
+                    <tr key={p.id}>
+                      <td>
+                        <input
+                          type="checkbox"
+                          checked={seleccion.includes(p.id)}
+                          onChange={() => toggleSeleccion(p.id)}
+                        />
+                      </td>
+                      <td className="sp-nombre">
+                        <div>{p.nombre_comercial}</div>
+                        {p.molecula && <div className="sp-mol">{p.molecula}</div>}
+                      </td>
+                      <td>{p.laboratorio}</td>
+                      <td>
+                        <span className="spc-badge">{p.linea || '-'}</span>{' '}
+                        <span className="spc-badge">{p.forma || '-'}</span>
+                      </td>
+                      <td className="sp-precio">
+                        {precioEditando.id === p.id ? (
+                          <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            autoFocus
+                            className="sp-input-inline"
+                            value={precioEditando.valor}
+                            onChange={(e) => setPrecioEditando({ id: p.id, valor: e.target.value })}
+                            onBlur={() => guardarPrecioInline(p.id)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') guardarPrecioInline(p.id)
+                              if (e.key === 'Escape') setPrecioEditando({ id: null, valor: '' })
+                            }}
+                          />
+                        ) : (
+                          <button
+                            className="sp-precio-btn"
+                            onClick={() => setPrecioEditando({ id: p.id, valor: p.precio_usd != null ? String(p.precio_usd) : '' })}
+                            title="Editar precio"
+                          >
+                            {p.precio_usd != null ? `$${formato(p.precio_usd)}` : 'Sin precio'}
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Móvil (<768px): mismas acciones (checkbox, precio editable al
+                tocar, línea/forma) en tarjetas en vez de una tabla de 5
+                columnas apretadas. */}
+            <div className="sp2-vista-tarjetas">
+              <div className="sp2-barra">
+                <label className="sp2-check sp2-check--todos">
+                  <input
+                    type="checkbox"
+                    checked={productos.length > 0 && seleccion.length === productos.length}
+                    onChange={(e) => setSeleccion(e.target.checked ? productos.map((p) => p.id) : [])}
+                  />
+                  Seleccionar todos
+                </label>
+                <select
+                  className="sp-select"
+                  value={sort}
+                  onChange={(e) => { setSort(e.target.value); if (paginaActual !== 1) setPaginaActual(1) }}
+                >
+                  <option value="nombre_asc">Nombre A-Z</option>
+                  <option value="nombre_desc">Nombre Z-A</option>
+                  <option value="precio_asc">Precio ↑</option>
+                  <option value="precio_desc">Precio ↓</option>
+                </select>
+              </div>
+              {productos.map((p) => (
+                <div key={p.id} className={`sp2-card ${seleccion.includes(p.id) ? 'sp2-card--seleccionada' : ''}`}>
+                  <label className="sp2-check">
+                    <input
+                      type="checkbox"
+                      checked={seleccion.includes(p.id)}
+                      onChange={() => toggleSeleccion(p.id)}
+                    />
+                  </label>
+                  <div className="sp2-card-info">
+                    <p className="sp2-nombre">{p.nombre_comercial}</p>
+                    {p.molecula && <p className="sp2-mol">{p.molecula}</p>}
+                    <p className="sp2-sub">{p.laboratorio}</p>
+                    <div className="sp2-badges">
+                      <span className="spc-badge">{p.linea || '-'}</span>
+                      <span className="spc-badge">{p.forma || '-'}</span>
+                    </div>
+                  </div>
+                  <div className="sp2-precio">
+                    {precioEditando.id === p.id ? (
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        autoFocus
+                        className="sp-input-inline"
+                        value={precioEditando.valor}
+                        onChange={(e) => setPrecioEditando({ id: p.id, valor: e.target.value })}
+                        onBlur={() => guardarPrecioInline(p.id)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') guardarPrecioInline(p.id)
+                          if (e.key === 'Escape') setPrecioEditando({ id: null, valor: '' })
+                        }}
+                      />
+                    ) : (
+                      <button
+                        className="sp-precio-btn"
+                        onClick={() => setPrecioEditando({ id: p.id, valor: p.precio_usd != null ? String(p.precio_usd) : '' })}
+                        title="Editar precio"
+                      >
+                        {p.precio_usd != null ? `$${formato(p.precio_usd)}` : 'Sin precio'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
         )}
 
         {totalPaginas > 1 && (

@@ -243,52 +243,38 @@ export default function StaffCupones() {
             ) : cupones.length === 0 ? (
               <p className="cup-vacio">Todavía no hay cupones generados.</p>
             ) : (
-              <div className="cup-tabla-wrap">
-                <table className="cup-tabla">
-                  <thead>
-                    <tr>
-                      <th>Código</th>
-                      <th>Descuento</th>
-                      <th>Estado</th>
-                      <th>Vence</th>
-                      <th>Usado por</th>
-                      <th className="cup-tabla__acciones">Acciones</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {cupones.map((cupon) => {
-                      const estado = estadoCupon(cupon)
-                      return (
-                        <tr key={cupon.id}>
-                          <td className="cup-tabla__codigo">
-                            <span className="cup-codigo">{cupon.codigo}</span>
-                            <button
-                              type="button"
-                              className="cup-copiar"
-                              onClick={() => handleCopiar(cupon)}
-                            >
-                              {copiado === cupon.id ? <><Check size={13} /> Copiado</> : 'Copiar'}
-                            </button>
-                          </td>
-                          <td>{textoValor(cupon)}</td>
-                          <td><span className={`cup-badge ${estado.cls}`}>{estado.label}</span></td>
-                          <td>{formatFecha(cupon.expira_en)}</td>
-                          <td>{cupon.users?.nombre || cupon.users?.email || '—'}</td>
-                          <td className="cup-tabla__acciones">
-                            <button
-                              type="button"
-                              className="cup-tabla__delete"
-                              onClick={() => handleEliminar(cupon)}
-                              title="Eliminar cupón"
-                            >
-                              Eliminar
-                            </button>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
+              <div className="cup-lista">
+                {cupones.map((cupon) => {
+                  const estado = estadoCupon(cupon)
+                  return (
+                    <div key={cupon.id} className="cup-card">
+                      <div className="cup-card-cabecera">
+                        <div className="cup-tabla__codigo">
+                          <span className="cup-codigo">{cupon.codigo}</span>
+                          <button type="button" className="cup-copiar" onClick={() => handleCopiar(cupon)}>
+                            {copiado === cupon.id ? <><Check size={13} /> Copiado</> : 'Copiar'}
+                          </button>
+                        </div>
+                        <span className={`cup-badge ${estado.cls}`}>{estado.label}</span>
+                      </div>
+
+                      <div className="cup-card-meta">
+                        <span>{textoValor(cupon)}</span>
+                        <span>Vence: {formatFecha(cupon.expira_en)}</span>
+                        <span>Usado por: {cupon.users?.nombre || cupon.users?.email || '—'}</span>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="cup-tabla__delete cup-card-eliminar"
+                        onClick={() => handleEliminar(cupon)}
+                        title="Eliminar cupón"
+                      >
+                        Eliminar
+                      </button>
+                    </div>
+                  )
+                })}
               </div>
             )}
           </div>

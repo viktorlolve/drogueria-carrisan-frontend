@@ -1,0 +1,94 @@
+/* ============================================================
+   StaffPrecios — vista de tarjetas para móvil (prefijo sp2-).
+   StaffComercial.css define la tabla densa (.sp-*) para
+   desktop/tablet; aquí solo va la alternativa de tarjetas para
+   pantallas angostas y el toggle entre las dos vistas. No se
+   tocó nada de StaffComercial.css porque lo comparten otras 5
+   páginas del staff.
+   ============================================================ */
+
+/* Por defecto (desktop/tablet) se ve la tabla y se oculta la vista de
+   tarjetas. Es un patrón distinto al resto de los rediseños de este
+   proyecto (ahí siempre convertimos tabla → tarjetas) porque esta pantalla
+   es una herramienta de edición masiva pensada para escritorio. */
+.sp2-vista-tarjetas { display: none; }
+
+@media (max-width: 767px) {
+  .sp2-vista-tabla { display: none; }
+  .sp2-vista-tarjetas { display: flex; flex-direction: column; gap: 8px; }
+}
+
+.sp2-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.sp2-check--todos {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: #475569;
+  cursor: pointer;
+}
+
+.sp2-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px;
+}
+.sp2-card--seleccionada {
+  border-color: var(--ldep-color, #2563EB);
+  background: var(--ldep-color-soft, #eff6ff);
+}
+
+.sp2-check {
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+.sp2-check input {
+  width: 18px;
+  height: 18px;
+}
+
+.sp2-card-info {
+  flex: 1;
+  min-width: 0;
+}
+.sp2-nombre {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+.sp2-mol {
+  margin: 1px 0 0;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+.sp2-sub {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+.sp2-badges {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.sp2-precio {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+.sp2-precio .sp-input-inline {
+  width: 80px;
+}

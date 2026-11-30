@@ -19,11 +19,14 @@ const TIPOS_NOTA = [
   { id: 'otro', texto: 'Otro' },
 ]
 
+// claseId es una versión del id segura para usar en un nombre de clase CSS
+// ('90+' como selector, incluso escapado, le causaba un error al
+// minificador de CSS del build).
 const BUCKETS = [
-  { id: '0-30', label: '0–30d' },
-  { id: '31-60', label: '31–60d' },
-  { id: '61-90', label: '61–90d' },
-  { id: '90+', label: '90+d' },
+  { id: '0-30', claseId: '0-30', label: '0–30d' },
+  { id: '31-60', claseId: '31-60', label: '31–60d' },
+  { id: '61-90', claseId: '61-90', label: '61–90d' },
+  { id: '90+', claseId: 'mas90', label: '90+d' },
 ]
 
 function formatFecha(f) {
@@ -252,7 +255,7 @@ function StaffCuentasPorCobrar() {
               {detalle.resumen.deuda_total > 0 && (
                 <div className="scc-aging-row">
                   {BUCKETS.map((b) => detalle.resumen.buckets?.[b.id] > 0 && (
-                    <span key={b.id} className={`scc-aging-badge scc-aging-badge--${b.id}`}>
+                    <span key={b.id} className={`scc-aging-badge scc-aging-badge--${b.claseId}`}>
                       {b.label}: {formatearUSD(detalle.resumen.buckets[b.id])}
                     </span>
                   ))}
@@ -420,7 +423,7 @@ function StaffCuentasPorCobrar() {
                 {c.deuda_vencida > 0 && (
                   <div className="scc-aging-row">
                     {BUCKETS.map((b) => c.buckets?.[b.id] > 0 && (
-                      <span key={b.id} className={`scc-aging-badge scc-aging-badge--${b.id}`}>
+                      <span key={b.id} className={`scc-aging-badge scc-aging-badge--${b.claseId}`}>
                         {b.label}: {formatearUSD(c.buckets[b.id])}
                       </span>
                     ))}
