@@ -11,6 +11,7 @@ const PROVEEDORES = [
   { id: 'med-importados', nombre: 'DROTAFARMA' },
   { id: 'bioglass', nombre: 'BIOGLASS' },
   { id: 'bc-group', nombre: 'BC GROUP' },
+  { id: 'revolab', nombre: 'REVOLAB' },
 ]
 
 export default function StaffEnlazarProductos() {

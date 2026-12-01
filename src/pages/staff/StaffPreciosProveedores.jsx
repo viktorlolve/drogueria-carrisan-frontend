@@ -16,6 +16,7 @@ const PROVEEDORES = [
   { id: 'bioglass', nombre: 'BIOGLASS' },
   { id: 'bc-group', nombre: 'BC GROUP' },
   { id: 'med-importados', nombre: 'DROTAFARMA' },
+  { id: 'revolab', nombre: 'REVOLAB' },
 ]
 
 // Frescura de la ÚLTIMA SUBIDA del proveedor (no confundir con "precios
