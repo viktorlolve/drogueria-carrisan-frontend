@@ -30,6 +30,17 @@ export default function CalculadoraTasa() {
     }
   }
 
+  // Solo permite dígitos y un único punto decimal (para Bs/USD con centavos).
+  function filtrarMonto(valor) {
+    let limpio = valor.replace(/[^0-9.]/g, '')
+    // Si hay más de un punto, mantener solo el primero.
+    const partes = limpio.split('.')
+    if (partes.length > 2) {
+      limpio = partes[0] + '.' + partes.slice(1).join('')
+    }
+    return limpio
+  }
+
   function usarMonto(valor) {
     setMontoUsd(String(valor))
   }
@@ -51,12 +62,11 @@ export default function CalculadoraTasa() {
           <label className="sd-calc__label">Monto (USD)</label>
           <input
             className="sd-calc__input"
-            type="number"
-            step="0.01"
-            min="0"
+            type="text"
+            inputMode="decimal"
             placeholder="0.00"
             value={montoUsd}
-            onChange={(e) => setMontoUsd(e.target.value)}
+            onChange={(e) => setMontoUsd(filtrarMonto(e.target.value))}
           />
         </div>
 
