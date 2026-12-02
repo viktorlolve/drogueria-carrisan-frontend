@@ -1,7 +1,7 @@
-.pres-page,
-.pres-page *,
-.pres-page *::before,
-.pres-page *::after {
+.presc-page,
+.presc-page *,
+.presc-page *::before,
+.presc-page *::after {
   box-sizing: border-box;
 }
 
@@ -132,6 +132,16 @@
   color: var(--pres-brand);
 }
 
+/* Punto que marca "hay filtros activos" cuando el panel/hoja está cerrado
+   (en móvil la hoja se cierra al elegir "Ver resultados", y sin esta marca
+   no quedaba ningún rastro de que el listado estaba filtrado). */
+.presc-filtros-punto {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pres-brand);
+}
+
 .presc-filtros-chevron {
   transition: transform 0.2s ease;
 }
@@ -163,7 +173,10 @@
   border: none;
   outline: none;
   background: transparent;
-  font-size: 0.95rem;
+  /* 16px, no 0.95rem (~15.2px): por debajo de 16px iOS hace zoom automático
+     de la página entera al enfocar el campo (mismo bug ya corregido en el
+     filtro de fecha de Reportes financieros de Staff). */
+  font-size: 16px;
   color: var(--pres-text);
 }
 
@@ -192,7 +205,9 @@
   border: 1px solid var(--pres-border);
   border-radius: 10px;
   padding: 10px 12px;
-  font-size: 0.88rem;
+  /* 16px por el mismo motivo que el input de búsqueda: este panel solo se ve
+     en desktop/tablet (≥1100px) pero una tablet táctil también hace zoom. */
+  font-size: 16px;
   background: var(--pres-surface);
   color: var(--pres-text);
 }
@@ -522,21 +537,153 @@
   cursor: not-allowed;
 }
 
+/* ------------------------------------------------------------------ */
+/* Móvil (<1100px): barra flotante del carrito + hojas inferiores.       */
+/* Ambas se montan vía createPortal a document.body (componente         */
+/* HojaInferior ya existente en el proyecto), así que quedan fuera del  */
+/* subárbol de `.presc-page` y no heredan sus variables --pres-*. Este  */
+/* bridge las vuelve a declarar con los mismos valores, igual criterio  */
+/* que el "contrato de tokens" documentado en HojaInferior.css.         */
+/* ------------------------------------------------------------------ */
+
+.presc-vars-bridge {
+  --pres-brand: #0052DC;
+  --pres-brand-dark: #1A1A3A;
+  --pres-accent: #12A594;
+  --pres-danger: #dc2626;
+  --pres-bg: #FFFFFF;
+  --pres-surface: #ffffff;
+  --pres-border: #e7e6e0;
+  --pres-text: #1A1A3A;
+  --pres-text-muted: #6b6b7a;
+  color: var(--pres-text);
+}
+
+.presc-barra-flotante {
+  display: none;
+}
+
+.presc-chip-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.presc-chip-grupo__titulo {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--pres-text-muted);
+}
+
+.presc-chip-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.presc-chip {
+  border: 1px solid var(--pres-border);
+  background: var(--pres-surface);
+  border-radius: 999px;
+  padding: 9px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--pres-text);
+  cursor: pointer;
+}
+
+.presc-chip--activo {
+  border-color: var(--pres-brand);
+  background: rgba(0, 82, 220, 0.1);
+  color: var(--pres-brand);
+}
+
+.presc-hoja-footer {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.presc-hoja-footer button {
+  flex: 1;
+  border-radius: 999px;
+  padding: 13px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border: none;
+}
+
+.presc-hoja-footer__limpiar {
+  border: 1px solid var(--pres-border);
+  background: transparent;
+  color: var(--pres-text);
+}
+
+.presc-hoja-footer__aplicar {
+  background: linear-gradient(120deg, var(--pres-brand), #1B4B8F);
+  color: #fff;
+}
+
 @media (max-width: 1100px) {
   .presc-grid {
     grid-template-columns: 1fr;
-  }
-
-  .presc-card--sticky {
-    position: static;
   }
 
   .presc-lista {
     max-height: none;
   }
 
-  .presc-cart__lista {
-    max-height: none;
+  /* Deja espacio al final de la lista de resultados para que la barra
+     flotante del carrito no tape el último producto. */
+  .presc-page {
+    padding-bottom: 96px;
+  }
+
+  .presc-barra-flotante {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    /* Encima del dock flotante de BottomNav (bottom ~12px + ~60px de alto),
+       con margen de sobra para no pisarlo. */
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    width: calc(100% - 32px);
+    max-width: 420px;
+    padding: 13px 18px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(120deg, #0052DC, #1B4B8F);
+    color: #fff;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-weight: 700;
+    font-size: 0.92rem;
+    box-shadow: 0 14px 32px rgba(0, 82, 220, 0.32);
+    z-index: 95;
+    cursor: pointer;
+  }
+
+  .presc-barra-flotante__icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    flex-shrink: 0;
+  }
+
+  .presc-barra-flotante__texto {
+    flex: 1;
+    text-align: left;
+  }
+
+  .presc-barra-flotante__total {
+    font-weight: 800;
   }
 }
 
@@ -544,9 +691,5 @@
   .presc-item__media {
     width: 60px;
     height: 60px;
-  }
-
-  .presc-filtro {
-    min-width: 100%;
   }
 }

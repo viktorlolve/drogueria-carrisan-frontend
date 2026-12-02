@@ -8,6 +8,8 @@ import { toaster } from '../components/ui/toaster'
 import LayoutPaginaPrincipal from '../components/paginas-principales/Layoutpaginaprincipal'
 import { NAV_UNIFICADO } from '../components/paginas-principales/NavUnificado'
 import { ProductoImagen } from '../components/icons/ProductoImagen'
+import HojaInferior from '../components/HojaInferior'
+import { useEsMobile } from '../hooks/useEsMobile'
 import './PresupuestoCrear.css'
 
 function formatUSD(valor) {
@@ -16,12 +18,18 @@ function formatUSD(valor) {
 
 function PresupuestoCrear() {
   const navigate = useNavigate()
+  // 1100px es el mismo quiebre del grid (.presc-grid, ver CSS): por debajo de
+  // eso el carrito deja de vivir en la columna derecha y pasa a ser una
+  // barra flotante + hoja inferior, en vez de una tarjeta larga que obliga a
+  // bajar toda la página para ver el total o generar el presupuesto.
+  const esMobile = useEsMobile(1100)
   const [query, setQuery] = useState('')
   const [resultado, setResultado] = useState({ termino: '', items: [] })
   const [buscando, setBuscando] = useState(false)
   const [borrador, setBorrador] = useState([])
   const [creando, setCreando] = useState(false)
   const [mostrarFiltros, setMostrarFiltros] = useState(false)
+  const [mostrarCarritoMovil, setMostrarCarritoMovil] = useState(false)
   const [filtroLaboratorio, setFiltroLaboratorio] = useState('')
   const [filtroForma, setFiltroForma] = useState('')
   const termino = query.trim()
@@ -96,6 +104,7 @@ function PresupuestoCrear() {
   }, [sugerencias, filtroLaboratorio, filtroForma])
 
   const sugerenciasVisibles = query.trim().length < 1 ? [] : sugerenciasFiltradas
+  const hayFiltrosActivos = Boolean(filtroLaboratorio || filtroForma)
 
   function agregarAlBorrador(producto) {
     if (producto.precio_usd == null) return
@@ -170,6 +179,129 @@ function PresupuestoCrear() {
     navigate('/presupuesto')
   }
 
+  // Cuerpo del carrito: se usa tanto en la tarjeta sticky de desktop como
+  // dentro de la hoja inferior de móvil, para no mantener dos copias del
+  // mismo markup (y de los mismos bugs) en paralelo.
+  function renderContenidoCarrito() {
+    return (
+      <>
+        <div className="presc-cart">
+          {borrador.length === 0 ? (
+            <div className="presc-cart__vacio">
+              <ShoppingCart size={26} />
+              <p>Tu presupuesto está vacío</p>
+              <span>Busca y agrega productos desde la lista de resultados</span>
+            </div>
+          ) : (
+            <div className="presc-cart__lista">
+              {borrador.map((i) => (
+                <div key={i.producto.id} className="presc-cart__item">
+                  <ProductoImagen src={i.producto.foto_url} alt={i.producto.nombre_comercial} />
+                  <div className="presc-cart__info">
+                    <p className="presc-cart__nombre">{i.producto.nombre_comercial}</p>
+                    <p className="presc-cart__precio">${formatUSD(i.producto.precio_usd)} c/u</p>
+                    <div className="presc-cart__row">
+                      <div className="presc-stepper">
+                        <button type="button" onClick={() => cambiarCantidad(i.producto.id, -1)} aria-label="Restar">
+                          <Minus size={14} />
+                        </button>
+                        <span>{i.cantidad}</span>
+                        <button type="button" onClick={() => cambiarCantidad(i.producto.id, 1)} aria-label="Sumar">
+                          <Plus size={14} />
+                        </button>
+                      </div>
+                      <span className="presc-cart__subtotal">
+                        ${formatUSD(Number(i.producto.precio_usd ?? 0) * i.cantidad)}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="presc-cart__quitar"
+                    onClick={() => quitarDelBorrador(i.producto.id)}
+                    aria-label="Quitar del presupuesto"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="presc-cart__footer">
+          <div className="presc-cart__total">
+            <span>Total</span>
+            <span>${formatUSD(subtotalBorrador)}</span>
+          </div>
+          <p className="presc-cart__nota">Los precios se mantienen fijos por 24 horas al generar el presupuesto</p>
+          <button
+            type="button"
+            className="presc-cart__generar"
+            onClick={crearPresupuesto}
+            disabled={borrador.length === 0 || creando}
+          >
+            {creando ? 'Generando...' : 'Generar presupuesto'}
+          </button>
+        </div>
+      </>
+    )
+  }
+
+  // Mismo criterio: los selectores de Laboratorio/Forma se muestran como
+  // panel inline en desktop (sin cambios) y como chips dentro de una hoja
+  // inferior en móvil, en vez de dos <select> nativos uno sobre otro.
+  function renderContenidoFiltrosMovil() {
+    return (
+      <>
+        {laboratoriosDisponibles.length > 0 && (
+          <div className="presc-chip-grupo">
+            <span className="presc-chip-grupo__titulo">Laboratorio</span>
+            <div className="presc-chip-lista">
+              {laboratoriosDisponibles.map((lab) => (
+                <button
+                  key={lab}
+                  type="button"
+                  className={`presc-chip ${filtroLaboratorio === lab ? 'presc-chip--activo' : ''}`}
+                  onClick={() => setFiltroLaboratorio((actual) => (actual === lab ? '' : lab))}
+                >
+                  {lab}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {formasDisponibles.length > 0 && (
+          <div className="presc-chip-grupo">
+            <span className="presc-chip-grupo__titulo">Forma farmacéutica</span>
+            <div className="presc-chip-lista">
+              {formasDisponibles.map((forma) => (
+                <button
+                  key={forma}
+                  type="button"
+                  className={`presc-chip ${filtroForma === forma ? 'presc-chip--activo' : ''}`}
+                  onClick={() => setFiltroForma((actual) => (actual === forma ? '' : forma))}
+                >
+                  {forma}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="presc-hoja-footer">
+          <button type="button" className="presc-hoja-footer__limpiar" onClick={limpiarFiltros}>
+            Limpiar
+          </button>
+          <button type="button" className="presc-hoja-footer__aplicar" onClick={() => setMostrarFiltros(false)}>
+            Ver resultados
+          </button>
+        </div>
+      </>
+    )
+  }
+
   return (
     <LayoutPaginaPrincipal
       activo="presupuesto"
@@ -197,6 +329,7 @@ function PresupuestoCrear() {
                 >
                   <Filter size={16} />
                   Filtros
+                  {hayFiltrosActivos && <span className="presc-filtros-punto" />}
                   <ChevronDown size={16} className={`presc-filtros-chevron ${mostrarFiltros ? 'presc-filtros-chevron--abierto' : ''}`} />
                 </button>
               </div>
@@ -210,12 +343,12 @@ function PresupuestoCrear() {
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     onKeyDown={alTeclar}
-                    autoFocus
                   />
                 </div>
               </div>
 
-              {mostrarFiltros && (
+              {/* Desktop/tablet (≥1100px): panel de filtros inline, sin cambios. */}
+              {mostrarFiltros && !esMobile && (
                 <div className="presc-filtros">
                   <div className="presc-filtro">
                     <label>Laboratorio</label>
@@ -239,7 +372,7 @@ function PresupuestoCrear() {
                       ))}
                     </select>
                   </div>
-                  {(filtroLaboratorio || filtroForma) && (
+                  {hayFiltrosActivos && (
                     <button type="button" className="presc-filtros-limpiar" onClick={limpiarFiltros}>
                       Limpiar filtros
                     </button>
@@ -300,78 +433,58 @@ function PresupuestoCrear() {
             </div>
           </section>
 
-          <section className="presc-col presc-col--cart">
-            <div className="presc-card presc-card--sticky">
-              <div className="presc-card__header">
-                <h2>
-                  Mi presupuesto
-                  {borrador.length > 0 && <span className="presc-contador">{borrador.length}</span>}
-                </h2>
-              </div>
-
-              <div className="presc-cart">
-                {borrador.length === 0 ? (
-                  <div className="presc-cart__vacio">
-                    <ShoppingCart size={26} />
-                    <p>Tu presupuesto está vacío</p>
-                    <span>Busca y agrega productos desde la columna izquierda</span>
-                  </div>
-                ) : (
-                  <div className="presc-cart__lista">
-                    {borrador.map((i) => (
-                      <div key={i.producto.id} className="presc-cart__item">
-                        <ProductoImagen src={i.producto.foto_url} alt={i.producto.nombre_comercial} />
-                        <div className="presc-cart__info">
-                          <p className="presc-cart__nombre">{i.producto.nombre_comercial}</p>
-                          <p className="presc-cart__precio">${formatUSD(i.producto.precio_usd)} c/u</p>
-                          <div className="presc-cart__row">
-                            <div className="presc-stepper">
-                              <button type="button" onClick={() => cambiarCantidad(i.producto.id, -1)} aria-label="Restar">
-                                <Minus size={14} />
-                              </button>
-                              <span>{i.cantidad}</span>
-                              <button type="button" onClick={() => cambiarCantidad(i.producto.id, 1)} aria-label="Sumar">
-                                <Plus size={14} />
-                              </button>
-                            </div>
-                            <span className="presc-cart__subtotal">
-                              ${formatUSD(Number(i.producto.precio_usd ?? 0) * i.cantidad)}
-                            </span>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          className="presc-cart__quitar"
-                          onClick={() => quitarDelBorrador(i.producto.id)}
-                          aria-label="Quitar del presupuesto"
-                        >
-                          <X size={16} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="presc-cart__footer">
-                <div className="presc-cart__total">
-                  <span>Total</span>
-                  <span>${formatUSD(subtotalBorrador)}</span>
+          {/* Desktop/tablet (≥1100px): columna derecha con el carrito sticky, igual que antes. */}
+          {!esMobile && (
+            <section className="presc-col presc-col--cart">
+              <div className="presc-card presc-card--sticky">
+                <div className="presc-card__header">
+                  <h2>
+                    Mi presupuesto
+                    {borrador.length > 0 && <span className="presc-contador">{borrador.length}</span>}
+                  </h2>
                 </div>
-                <p className="presc-cart__nota">Los precios se mantienen fijos por 24 horas al generar el presupuesto</p>
-                <button
-                  type="button"
-                  className="presc-cart__generar"
-                  onClick={crearPresupuesto}
-                  disabled={borrador.length === 0 || creando}
-                >
-                  {creando ? 'Generando...' : 'Generar presupuesto'}
-                </button>
+                {renderContenidoCarrito()}
               </div>
-            </div>
-          </section>
+            </section>
+          )}
         </div>
       </div>
+
+      {/* Móvil (<1100px): barra flotante con el resumen; toca para abrir el
+          presupuesto completo en una hoja inferior. Reemplaza a la tarjeta
+          larga que antes obligaba a bajar toda la página para ver el total
+          o el botón de generar. */}
+      {esMobile && borrador.length > 0 && !mostrarCarritoMovil && (
+        <button
+          type="button"
+          className="presc-barra-flotante"
+          onClick={() => setMostrarCarritoMovil(true)}
+        >
+          <span className="presc-barra-flotante__icono">
+            <ShoppingCart size={16} />
+          </span>
+          <span className="presc-barra-flotante__texto">
+            {borrador.length} {borrador.length === 1 ? 'producto' : 'productos'}
+          </span>
+          <span className="presc-barra-flotante__total">${formatUSD(subtotalBorrador)}</span>
+        </button>
+      )}
+
+      {esMobile && mostrarCarritoMovil && (
+        <HojaInferior titulo="Mi presupuesto" onCerrar={() => setMostrarCarritoMovil(false)}>
+          <div className="presc-vars-bridge">
+            {renderContenidoCarrito()}
+          </div>
+        </HojaInferior>
+      )}
+
+      {esMobile && mostrarFiltros && (
+        <HojaInferior titulo="Filtrar productos" onCerrar={() => setMostrarFiltros(false)}>
+          <div className="presc-vars-bridge">
+            {renderContenidoFiltrosMovil()}
+          </div>
+        </HojaInferior>
+      )}
     </LayoutPaginaPrincipal>
   )
 }
