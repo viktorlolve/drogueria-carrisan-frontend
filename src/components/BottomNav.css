@@ -14,7 +14,7 @@
 ;
     justify-content: center
 ;
-    gap: 2px
+    gap: 1px
 ;
     position: fixed
 ;
@@ -28,7 +28,7 @@
 ;
     max-width: 420px
 ;
-    padding: 6px 8px
+    padding: 5px 6px
 ;
     background: rgba(255, 255, 255, 0.86)
 ;
@@ -63,7 +63,7 @@
 ;
     min-width: 0
 ;
-    padding: 6px 2px
+    padding: 5px 2px
 ;
     text-decoration: none
 ;
@@ -93,11 +93,15 @@
     transition: stroke 0.15s ease
 ;
 }
-  .bottom-nav__label 
+  /* Etiquetas ocultas — solo íconos en el dock (pedido del dueño) */
+  .bottom-nav__label,
+  .bottom-nav__fab-label 
 {
     position: relative
 ;
     z-index: 1
+;
+    display: none
 ;
     max-width: 100%
 ;
@@ -118,9 +122,9 @@
 ;
     justify-content: center
 ;
-    width: 42px
+    width: 40px
 ;
-    height: 26px
+    height: 24px
 ;
 }
   .bottom-nav__icon-pill 
@@ -171,7 +175,7 @@
 ;
     flex: 0 0 auto
 ;
-    padding: 0 6px
+    padding: 0 3px
 ;
     text-decoration: none
 ;
