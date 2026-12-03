@@ -80,6 +80,77 @@ function ordenarFormas(formas = []) {
   })
 }
 
+// ── Sinónimos / palabras clave para la búsqueda ──
+// Clave: término del usuario ya normalizado (minúsculas, sin acentos,
+// solo alfanumérico). Valor: término canónico que se consulta al backend
+// (molécula o nombre que sí existe en los productos).
+// Cuando el dueño entregue la tabla de vitaminas, solo hay que agregar
+// entradas aquí — no toca el resto de la lógica de búsqueda.
+const SINONIMOS_BUSQUEDA = {
+  // Tabla de vitaminas: palabra clave del usuario -> molécula que se consulta al backend
+  // Claves normalizadas (sin espacios, sin acentos, minúsculas). Se aceptan tanto
+  // "vitamina X" como "vit X" y la forma compacta "vitaminaX"/"vitX".
+  // B1 — Tiamina
+  'vitaminab1': 'Tiamina',
+  'vitb1': 'Tiamina',
+  // B2 — Riboflavina
+  'vitaminab2': 'Riboflavina',
+  'vitb2': 'Riboflavina',
+  // B3 — Niacina
+  'vitaminab3': 'Niacina',
+  'vitb3': 'Niacina',
+  // B5 — Ácido Pantoténico
+  'vitaminab5': 'Pantotenico Acido',
+  'vitb5': 'Pantotenico Acido',
+  // B6 — Piridoxina
+  'vitaminab6': 'Piridoxina',
+  'vitb6': 'Piridoxina',
+  // B7 / B8 / H — Biotina
+  'vitaminab7': 'Biotina',
+  'vitb7': 'Biotina',
+  'vitaminab8': 'Biotina',
+  'vitb8': 'Biotina',
+  'vitaminah': 'Biotina',
+  // B9 — Ácido Fólico
+  'vitaminab9': 'Folico Acido',
+  'vitb9': 'Folico Acido',
+  // B12 — Cianocobalamina
+  'vitaminab12': 'Cianocobalamina',
+  'vitb12': 'Cianocobalamina',
+  // C — Ácido Ascórbico
+  'vitaminac': 'Ascorbico Acido',
+  'vitc': 'Ascorbico Acido',
+  // A — Retinol
+  'vitaminaa': 'Retinol',
+  'vita': 'Retinol',
+  // D — Colecalciferol
+  'vitaminad': 'Colecalciferol',
+  'vitd': 'Colecalciferol',
+  // E — Tocoferol
+  'vitaminae': 'Tocoferol',
+  'vite': 'Tocoferol',
+  // K — Fitomenadiona
+  'vitaminak': 'Fitomenadiona',
+  'vitk': 'Fitomenadiona',
+}
+
+function normalizarTermino(termino = '') {
+  return termino
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '')
+    .trim()
+}
+
+function resolverTerminoBusqueda(terminoOriginal = '') {
+  const clave = normalizarTermino(terminoOriginal)
+  if (!clave) return { terminoEfectivo: '', sinSinonimo: false }
+  const canonico = SINONIMOS_BUSQUEDA[clave]
+  if (canonico) return { terminoEfectivo: canonico, sinSinonimo: true }
+  return { terminoEfectivo: terminoOriginal, sinSinonimo: false }
+}
+
 function generarSeed() {
   return Math.random().toString(36).slice(2, 10)
 }
@@ -109,6 +180,10 @@ function Catalogo() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const searchTerm = searchParams.get('search') || ''
+  const { terminoEfectivo, sinSinonimo } = useMemo(
+    () => resolverTerminoBusqueda(searchTerm),
+    [searchTerm]
+  )
   const categoriaParam = searchParams.get('categoria') || ''
   const laboratorioParam = searchParams.get('laboratorio') || ''
   const moleculaParam = searchParams.get('molecula') || ''
@@ -293,7 +368,7 @@ useEffect(() => {
 
   // Construye los parámetros de consulta a partir del estado actual de filtros.
   const construirQuery = useCallback((
-    { search = searchTerm, page = 1, limit = PAGE_SIZE } = {}
+    { search = terminoEfectivo, page = 1, limit = PAGE_SIZE } = {}
   ) => {
     const params = { sort: sortConsulta, page, limit }
     if (search) params.search = search
@@ -307,7 +382,7 @@ useEffect(() => {
     if (moleculaActiva) params.molecula = moleculaActiva
     if (sortConsulta === 'aleatorio') params.seed = seedCatalogo
     return params
-  }, [searchTerm, sortConsulta, seedCatalogo, categoriaActiva, lineaActiva, laboratoriosActivos, formasActivas, soloDisponibles, precioMin, precioMax, moleculaActiva])
+  }, [terminoEfectivo, sortConsulta, seedCatalogo, categoriaActiva, lineaActiva, laboratoriosActivos, formasActivas, soloDisponibles, precioMin, precioMax, moleculaActiva])
 
   // Carga una página determinada. Si `reset` es true, reemplaza la lista
   // (primera página); si es false, agrega al final (infinite scroll).
@@ -340,7 +415,7 @@ useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     cargarPagina({ page: 1, reset: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchTerm, sortConsulta, seedCatalogo, categoriaActiva, lineaActiva, laboratoriosActivos, formasActivas, soloDisponibles, precioMin, precioMax, moleculaActiva])
+  }, [terminoEfectivo, sortConsulta, seedCatalogo, categoriaActiva, lineaActiva, laboratoriosActivos, formasActivas, soloDisponibles, precioMin, precioMax, moleculaActiva])
 
   // Tasa de cambio ves — global, se carga una sola vez.
   useEffect(() => {
@@ -476,6 +551,12 @@ useEffect(() => {
               : 'Usa los detalles del artículo. Precio al comprar por la plataforma.'
             }
           </p>
+          {sinSinonimo && (
+            <p className="catalogo-sinonimo">
+              Buscaste <strong>"{searchTerm}"</strong> → resultados para{" "}
+              <strong>"{terminoEfectivo}"</strong> (principio activo)
+            </p>
+          )}
         </div>
 
         {/* Botón "Más filtros" — solo mobile. Abre el bottom sheet con los filtros

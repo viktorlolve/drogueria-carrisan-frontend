@@ -162,6 +162,19 @@
   margin: 0;
 }
 
+/* Aviso cuando el término buscado se resuelve a un sinónimo (p. ej. vitaminas) */
+.catalogo-sinonimo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: #5B6270;
+}
+.catalogo-sinonimo strong {
+  color: #1a1a1a;
+}
+
 /* ----------
    4. Body: Sidebar + Main Content
    ---------- */
