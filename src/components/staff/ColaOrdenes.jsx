@@ -74,7 +74,7 @@ export function ItemsOrden({ items = [] }) {
       {items.map((item) => (
         <li key={item.id} className={item.anulado ? 'sp-item--anulado' : ''}>
           <span className="sp-item__nombre">
-            {item.cantidad}x {item.productos?.nombre_comercial}
+            {item.cantidad}x {item.productos?.nombre_comercial || item.nombre_manual || 'Producto'}
           </span>
           {item.anulado ? (
             <>

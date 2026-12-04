@@ -118,8 +118,14 @@ function linea(doc, y, { grosor = 0.2, color = T.linea, x1 = PAG.margen, x2 = PA
 function leerItem(i) {
   const cantidad = Number(i.cantidad || 0)
   const precio = Number(i.precio_unitario || 0)
+  const nombre =
+    i.nombre ||
+    i.nombre_comercial ||
+    i.nombre_manual ||
+    i.productos?.nombre_comercial ||
+    (i.producto_id != null ? `Producto #${i.producto_id}` : 'Ítem manual')
   return {
-    nombre: i.nombre_comercial || `Producto #${i.producto_id}`,
+    nombre,
     cantidad,
     precio,
     subtotal: Number(i.subtotal || 0) || precio * cantidad,

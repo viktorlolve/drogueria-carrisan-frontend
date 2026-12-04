@@ -363,8 +363,9 @@ export function ModalRequerimientoDetalle({ requerimiento, onClose, onResponder 
   )
 }
 
-export function ModalCrearPresupuesto({ clienteId, onClose, onCreado }) {
-  const [cliente, setCliente] = useState(clienteId ? { id: clienteId } : null)
+export function ModalCrearPresupuesto({ clienteId, cliente: clienteInicial = null, presupuesto = null, onClose, onCreado, onGuardado }) {
+  const editando = !!presupuesto?.id
+  const [cliente, setCliente] = useState(clienteInicial || (clienteId ? { id: clienteId } : null))
   const [queryCliente, setQueryCliente] = useState('')
   const [resultadosClientes, setResultadosClientes] = useState([])
   const [buscandoClientes, setBuscandoClientes] = useState(false)
@@ -372,16 +373,48 @@ export function ModalCrearPresupuesto({ clienteId, onClose, onCreado }) {
   const [query, setQuery] = useState('')
   const [resultados, setResultados] = useState([])
   const [buscando, setBuscando] = useState(false)
-  // { producto_id, nombre, precio_usd, cantidad } — precio_usd es el que
-  // devuelve /staff/productos al momento de agregar (el backend vuelve a
-  // tomar el precio vigente al crear el presupuesto; esto es solo para que
-  // el vendedor vea cuánto va quedando mientras arma la lista).
+  // fila: { uid, tipo:'catalogo'|'manual', producto_id, nombre, nombre_manual, precio_usd, cantidad }
   const [filas, setFilas] = useState([])
+  const [cargandoDetalle, setCargandoDetalle] = useState(editando)
   const [creando, setCreando] = useState(false)
   const [error, setError] = useState('')
+  const [manualNombre, setManualNombre] = useState('')
+  const [manualPrecio, setManualPrecio] = useState('')
+
+  const uid = () => (globalThis.crypto?.randomUUID?.() || `tmp-${Date.now()}-${Math.random().toString(16).slice(2)}`)
 
   useEffect(() => {
-    if (clienteId || queryCliente.trim().length < 2) return
+    if (!editando || !presupuesto?.id) return
+    let vivo = true
+    staffApi.get(`/staff/presupuestos/${presupuesto.id}`)
+      .then(({ data }) => {
+        if (!vivo) return
+        const cli = data?.usuario || clienteInicial || (data?.usuario_id ? { id: data.usuario_id, nombre: `Cliente #${data.usuario_id}` } : null)
+        setCliente(cli)
+        setFilas((data?.items || []).map((it) => {
+          const esManual = !!it.es_manual || it.producto_id == null
+          const nombre = it.nombre || it.nombre_comercial || it.nombre_manual || 'Ítem manual'
+          return {
+            uid: uid(),
+            tipo: esManual ? 'manual' : 'catalogo',
+            producto_id: esManual ? null : it.producto_id,
+            nombre_manual: esManual ? (it.nombre_manual || nombre) : '',
+            nombre,
+            precio_usd: Number(it.precio_unitario ?? it.precio_usd ?? 0),
+            cantidad: Number(it.cantidad || 1),
+          }
+        }))
+      })
+      .catch((err) => {
+        if (vivo) setError(err.response?.data?.error || 'No se pudo cargar el presupuesto para editar.')
+      })
+      .finally(() => { if (vivo) setCargandoDetalle(false) })
+    return () => { vivo = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editando, presupuesto?.id])
+
+  useEffect(() => {
+    if (clienteId || cliente || queryCliente.trim().length < 2) return
     const t = setTimeout(async () => {
       setBuscandoClientes(true)
       try {
@@ -391,7 +424,7 @@ export function ModalCrearPresupuesto({ clienteId, onClose, onCreado }) {
       finally { setBuscandoClientes(false) }
     }, 250)
     return () => clearTimeout(t)
-  }, [queryCliente, clienteId])
+  }, [queryCliente, clienteId, cliente])
 
   useEffect(() => {
     if (query.trim().length < 1) return
@@ -406,9 +439,9 @@ export function ModalCrearPresupuesto({ clienteId, onClose, onCreado }) {
     return () => clearTimeout(t)
   }, [query])
 
-  const clientesVisibles = clienteId || queryCliente.trim().length < 2 ? [] : resultadosClientes
+  const clientesVisibles = clienteId || cliente || queryCliente.trim().length < 2 ? [] : resultadosClientes
   const productosVisibles = query.trim().length < 1 ? [] : resultados
-  const total = filas.reduce((acc, f) => acc + Number(f.precio_usd || 0) * f.cantidad, 0)
+  const total = filas.reduce((acc, f) => acc + Number(f.precio_usd || 0) * Number(f.cantidad || 0), 0)
 
   function seleccionarCliente(c) {
     setCliente(c)
@@ -418,40 +451,80 @@ export function ModalCrearPresupuesto({ clienteId, onClose, onCreado }) {
 
   function agregarProducto(p) {
     setFilas((prev) => {
-      const ex = prev.find((f) => f.producto_id === p.id)
-      if (ex) return prev.map((f) => f.producto_id === p.id ? { ...f, cantidad: f.cantidad + 1 } : f)
-      return [...prev, { producto_id: p.id, nombre: p.nombre_comercial, precio_usd: p.precio_usd, cantidad: 1 }]
+      const ex = prev.find((f) => f.tipo === 'catalogo' && f.producto_id === p.id)
+      if (ex) return prev.map((f) => f.uid === ex.uid ? { ...f, cantidad: f.cantidad + 1 } : f)
+      return [...prev, { uid: uid(), tipo: 'catalogo', producto_id: p.id, nombre: p.nombre_comercial, nombre_manual: '', precio_usd: Number(p.precio_usd || 0), cantidad: 1 }]
     })
     setQuery('')
     setResultados([])
   }
 
-  function cambiarCantidad(pid, delta) {
-    setFilas((prev) => prev.map((f) => f.producto_id === pid ? { ...f, cantidad: f.cantidad + delta } : f).filter((f) => f.cantidad > 0))
+  function agregarManual() {
+    const nombre = manualNombre.trim()
+    const precio = Number(manualPrecio)
+    if (!nombre) { setError('Escribe el nombre del ítem manual.'); return }
+    if (!Number.isFinite(precio) || precio <= 0) { setError('El precio manual debe ser mayor a 0.'); return }
+    setError('')
+    setFilas((prev) => [...prev, { uid: uid(), tipo: 'manual', producto_id: null, nombre_manual: nombre, nombre, precio_usd: precio, cantidad: 1 }])
+    setManualNombre('')
+    setManualPrecio('')
   }
 
-  async function crear() {
-    if (!cliente) { setError('Selecciona el cliente'); return }
-    if (filas.length === 0) { setError('Agrega al menos un producto'); return }
+  function cambiarCantidad(itemUid, delta) {
+    setFilas((prev) => prev.map((f) => f.uid === itemUid ? { ...f, cantidad: f.cantidad + delta } : f).filter((f) => f.cantidad > 0))
+  }
+
+  function cambiarManual(itemUid, campo, valor) {
+    setFilas((prev) => prev.map((f) => {
+      if (f.uid !== itemUid) return f
+      if (campo === 'nombre_manual') return { ...f, nombre_manual: valor, nombre: valor }
+      if (campo === 'precio_usd') return { ...f, precio_usd: valor }
+      return f
+    }))
+  }
+
+  async function guardar() {
+    if (!cliente?.id) { setError('Selecciona el cliente'); return }
+    if (filas.length === 0) { setError('Agrega al menos una línea'); return }
+
+    const items = []
+    for (const f of filas) {
+      const cantidad = Number(f.cantidad)
+      if (!Number.isFinite(cantidad) || cantidad <= 0) { setError('La cantidad debe ser mayor a 0.'); return }
+      if (f.tipo === 'manual' || f.producto_id == null) {
+        const nombre = String(f.nombre_manual || f.nombre || '').trim()
+        const precio = Number(f.precio_usd)
+        if (!nombre) { setError('Cada línea manual necesita un nombre.'); return }
+        if (!Number.isFinite(precio) || precio <= 0) { setError(`El precio de "${nombre}" debe ser mayor a 0.`); return }
+        items.push({ nombre_manual: nombre, precio_usd: precio, cantidad })
+      } else {
+        items.push({ producto_id: f.producto_id, cantidad })
+      }
+    }
+
     setCreando(true)
     setError('')
     try {
-      await staffApi.post('/staff/presupuestos', {
-        usuario_id: cliente.id,
-        items: filas.map((f) => ({ producto_id: f.producto_id, cantidad: f.cantidad })),
-      })
-      onCreado()
+      if (editando) {
+        const { data } = await staffApi.put(`/staff/presupuestos/${presupuesto.id}/items`, { items })
+        onGuardado?.(data)
+      } else {
+        await staffApi.post('/staff/presupuestos', { usuario_id: cliente.id, items })
+        onCreado?.()
+      }
     } catch (err) {
-      setError(err.response?.data?.error || 'Error al crear presupuesto')
+      setError(err.response?.data?.error || (editando ? 'Error al guardar cambios' : 'Error al crear presupuesto'))
     } finally {
       setCreando(false)
     }
   }
 
   return (
-    <StaffModal titulo="Crear presupuesto" ancho="md" onCerrar={onClose} bloqueado={creando}>
+    <StaffModal titulo={editando ? `Editar presupuesto #${presupuesto?.numero || presupuesto?.id || ''}` : 'Crear presupuesto'} ancho="md" onCerrar={onClose} bloqueado={creando}>
       <div className="pcp-raiz">
-        {!cliente ? (
+        {cargandoDetalle ? (
+          <p className="pcp-aviso">Cargando presupuesto...</p>
+        ) : !cliente ? (
           <div className="pcp-paso">
             <p className="pcp-paso-label">1 · Cliente</p>
             <div className="pcp-buscador">
@@ -491,21 +564,21 @@ export function ModalCrearPresupuesto({ clienteId, onClose, onCreado }) {
                 <strong>{cliente.nombre || `Cliente #${cliente.id}`}</strong>
                 {cliente.email && <span>{cliente.email}</span>}
               </span>
-              {!clienteId && (
+              {!clienteId && !editando && (
                 <button type="button" className="pcp-link-btn" onClick={() => setCliente(null)}>Cambiar</button>
               )}
             </div>
 
             <div className="pcp-paso">
-              <p className="pcp-paso-label">2 · Productos</p>
+              <p className="pcp-paso-label">{editando ? 'Líneas del presupuesto' : '2 · Productos'}</p>
               <div className="pcp-buscador">
                 <Search size={16} />
                 <input
                   type="text"
-                  placeholder="Buscar producto..."
+                  placeholder="Buscar producto del catálogo..."
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  autoFocus
+                  autoFocus={!editando}
                 />
               </div>
               {buscando && <p className="pcp-aviso">Buscando...</p>}
@@ -525,35 +598,90 @@ export function ModalCrearPresupuesto({ clienteId, onClose, onCreado }) {
                 </div>
               )}
 
+              <div className="pcp-manual">
+                <p className="pcp-manual__label">Ítem manual (sin catálogo)</p>
+                <div className="pcp-manual__row">
+                  <input
+                    type="text"
+                    className="pcp-manual__input"
+                    placeholder="Nombre del producto/servicio"
+                    value={manualNombre}
+                    onChange={(e) => setManualNombre(e.target.value)}
+                  />
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    className="pcp-manual__input pcp-manual__input--precio"
+                    placeholder="Precio USD"
+                    value={manualPrecio}
+                    onChange={(e) => setManualPrecio(e.target.value)}
+                  />
+                  <button type="button" className="pcp-btn pcp-btn--outline pcp-manual__btn" onClick={agregarManual}>
+                    <Plus size={14} /> Agregar
+                  </button>
+                </div>
+              </div>
+
               {filas.length === 0 ? (
                 <div className="pcp-vacio">
                   <ClipboardList size={24} />
-                  <p>Busca productos para armar el presupuesto</p>
+                  <p>Busca productos o agrega una línea manual para armar el presupuesto</p>
                 </div>
               ) : (
                 <div className="pcp-filas">
-                  {filas.map((f) => (
-                    <div key={f.producto_id} className="pcp-fila">
-                      <div className="pcp-fila-info">
-                        <p className="pcp-fila-nombre">{f.nombre}</p>
-                        <p className="pcp-fila-precio">${formatUSD(f.precio_usd)} c/u</p>
+                  {filas.map((f) => {
+                    const esManual = f.tipo === 'manual' || f.producto_id == null
+                    return (
+                      <div key={f.uid} className={`pcp-fila ${esManual ? 'pcp-fila--manual' : ''}`}>
+                        <div className="pcp-fila-info">
+                          {esManual ? (
+                            <>
+                              <input
+                                type="text"
+                                className="pcp-fila-nombre-input"
+                                value={f.nombre_manual}
+                                onChange={(e) => cambiarManual(f.uid, 'nombre_manual', e.target.value)}
+                                placeholder="Nombre del ítem manual"
+                              />
+                              <p className="pcp-fila-precio pcp-fila-precio--manual">
+                                <span className="pcp-badge-manual">Manual</span>
+                                <span>$</span>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  step="0.01"
+                                  className="pcp-fila-precio-input"
+                                  value={f.precio_usd}
+                                  onChange={(e) => cambiarManual(f.uid, 'precio_usd', e.target.value)}
+                                />
+                                <span>c/u</span>
+                              </p>
+                            </>
+                          ) : (
+                            <>
+                              <p className="pcp-fila-nombre">{f.nombre}</p>
+                              <p className="pcp-fila-precio">${formatUSD(f.precio_usd)} c/u</p>
+                            </>
+                          )}
+                        </div>
+                        <div className="pcp-fila-cantidad">
+                          <button type="button" onClick={() => cambiarCantidad(f.uid, -1)} aria-label="Quitar uno"><Minus size={12} /></button>
+                          <span>{f.cantidad}</span>
+                          <button type="button" onClick={() => cambiarCantidad(f.uid, 1)} aria-label="Agregar uno"><Plus size={12} /></button>
+                        </div>
+                        <span className="pcp-fila-subtotal">${formatUSD(Number(f.precio_usd || 0) * f.cantidad)}</span>
+                        <button
+                          type="button"
+                          className="pcp-fila-quitar"
+                          onClick={() => setFilas((prev) => prev.filter((x) => x.uid !== f.uid))}
+                          aria-label="Quitar línea"
+                        >
+                          <X size={14} />
+                        </button>
                       </div>
-                      <div className="pcp-fila-cantidad">
-                        <button type="button" onClick={() => cambiarCantidad(f.producto_id, -1)} aria-label="Quitar uno"><Minus size={12} /></button>
-                        <span>{f.cantidad}</span>
-                        <button type="button" onClick={() => cambiarCantidad(f.producto_id, 1)} aria-label="Agregar uno"><Plus size={12} /></button>
-                      </div>
-                      <span className="pcp-fila-subtotal">${formatUSD(f.precio_usd * f.cantidad)}</span>
-                      <button
-                        type="button"
-                        className="pcp-fila-quitar"
-                        onClick={() => setFilas((prev) => prev.filter((x) => x.producto_id !== f.producto_id))}
-                        aria-label="Quitar producto"
-                      >
-                        <X size={14} />
-                      </button>
-                    </div>
-                  ))}
+                    )
+                  })}
 
                   <div className="pcp-total">
                     <span>Total del presupuesto</span>
@@ -569,15 +697,15 @@ export function ModalCrearPresupuesto({ clienteId, onClose, onCreado }) {
 
         <div className="pcp-footer">
           <button type="button" className="pcp-btn pcp-btn--outline" onClick={onClose} disabled={creando}>Cancelar</button>
-          <button type="button" className="pcp-btn pcp-btn--primario" onClick={crear} disabled={creando || !cliente || filas.length === 0}>
+          <button type="button" className="pcp-btn pcp-btn--primario" onClick={guardar} disabled={creando || cargandoDetalle || !cliente || filas.length === 0}>
             {creando ? (
-              'Creando...'
+              editando ? 'Guardando...' : 'Creando...'
             ) : filas.length === 0 ? (
-              'Crear presupuesto'
+              editando ? 'Guardar cambios' : 'Crear presupuesto'
             ) : (
               <>
                 <CheckCircle2 size={15} />
-                Crear · {formatearUSD(total)}
+                {editando ? 'Guardar cambios' : 'Crear'} · {formatearUSD(total)}
               </>
             )}
           </button>

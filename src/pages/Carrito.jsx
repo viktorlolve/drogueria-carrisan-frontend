@@ -31,8 +31,15 @@ function muestraAleatoria(lista, n) {
   return arr.slice(arr.length - m)
 }
 
+const getCartKey = (producto) => {
+  if (!producto) return null
+  if (producto.presupuesto_item_id) return `manual:${producto.presupuesto_item_id}`
+  return producto.id
+}
+
 function CartLine({ item, tasaVes, onUpdateCantidad, onRemove }) {
   const { producto, cantidad } = item
+  const cartKey = getCartKey(producto)
   const subtotalUsd = producto.precio_usd * cantidad
 
   return (
@@ -58,13 +65,13 @@ function CartLine({ item, tasaVes, onUpdateCantidad, onRemove }) {
           )}
         </div>
         <div className="cart-line__actions">
-          <button type="button" className="cart-line__link cart-line__link--danger" onClick={() => onRemove(producto.id)}>
+          <button type="button" className="cart-line__link cart-line__link--danger" onClick={() => onRemove(cartKey)}>
             Eliminar
           </button>
           <div className="cart-line__stepper">
-            <button type="button" className="cart-line__stepper-btn" onClick={() => onUpdateCantidad(producto.id, cantidad - 1)} aria-label="Disminuir cantidad">−</button>
+            <button type="button" className="cart-line__stepper-btn" onClick={() => onUpdateCantidad(cartKey, cantidad - 1)} aria-label="Disminuir cantidad">−</button>
             <span className="cart-line__stepper-value">{cantidad}</span>
-            <button type="button" className="cart-line__stepper-btn" onClick={() => onUpdateCantidad(producto.id, cantidad + 1)} aria-label="Aumentar cantidad">+</button>
+            <button type="button" className="cart-line__stepper-btn" onClick={() => onUpdateCantidad(cartKey, cantidad + 1)} aria-label="Aumentar cantidad">+</button>
           </div>
         </div>
         <p className="cart-line__subtotal">Subtotal: <strong>${formatUSD(subtotalUsd)}</strong></p>
@@ -678,10 +685,11 @@ function Carrito() {
   // activos, solo se llama después de verificar el PIN — nunca antes.
   async function crearOrden(subUsuarioIdResuelto) {
     const payload = {
-      items: items.map((item) => ({
-        producto_id: item.producto.id,
-        cantidad: item.cantidad,
-      })),
+      items: items.map((item) => (
+        item.producto?.presupuesto_item_id
+          ? { presupuesto_item_id: item.producto.presupuesto_item_id, cantidad: item.cantidad }
+          : { producto_id: item.producto.id, cantidad: item.cantidad }
+      )),
       tipo_envio: tipoEnvio,
       direccion_envio_id: direccionSeleccionada?.id || null,
       agencia_envio: agenciaEfectiva || null,
@@ -820,7 +828,7 @@ function Carrito() {
               </p>
               {items.map((item) => (
                 <CartLine
-                  key={item.producto.id}
+                  key={getCartKey(item.producto) ?? item.producto.id}
                   item={item}
                   tasaVes={tasaVes}
                   onUpdateCantidad={updateCantidad}

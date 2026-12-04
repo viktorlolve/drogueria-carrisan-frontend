@@ -132,11 +132,16 @@ function PresupuestoModal({ presupuestoId, onClose, onRecotizado }) {
 
   function agregarItem(item) {
     if (!item.disponible) return
+    const nombre = item.nombre_comercial || item.nombre || item.nombre_manual || 'Ítem manual'
+    const esManual = !!item.es_manual || item.producto_id == null
     addItem(
       {
-        id: item.producto_id,
-        nombre_comercial: item.nombre_comercial,
-        foto_url: item.foto_url,
+        id: esManual ? `manual-${item.id}` : item.producto_id,
+        ...(esManual ? { presupuesto_item_id: item.id } : {}),
+        nombre_comercial: nombre,
+        nombre_manual: esManual ? (item.nombre_manual || nombre) : null,
+        es_manual: esManual,
+        foto_url: item.foto_url ?? null,
         precio_usd: item.precio_unitario,
         disponible: item.disponible,
       },
@@ -225,14 +230,14 @@ function PresupuestoModal({ presupuestoId, onClose, onRecotizado }) {
                   checked={seleccionados.has(item.id)}
                   onChange={() => toggleSeleccion(item.id)}
                   className="pres-modal__check"
-                  aria-label={`Seleccionar ${item.nombre_comercial}`}
+                  aria-label={`Seleccionar ${item.nombre_comercial || item.nombre || item.nombre_manual || "Ítem manual"}`}
                 />
               )}
 
-              <ProductoImagen src={item.foto_url} alt={item.nombre_comercial} className="pres-modal__item-img" />
+              <ProductoImagen src={item.foto_url} alt={item.nombre_comercial || item.nombre || item.nombre_manual || "Ítem manual"} className="pres-modal__item-img" />
 
               <div className="pres-modal__item-info">
-                <p className="pres-modal__item-nombre">{item.nombre_comercial}</p>
+                <p className="pres-modal__item-nombre">{item.nombre_comercial || item.nombre || item.nombre_manual || "Ítem manual"}</p>
                 <p className="pres-modal__item-detalle">
                   {item.cantidad} × ${formatUSD(item.precio_unitario)}
                   <IndicadorPrecio cambio={item.cambio_precio} />
@@ -248,7 +253,7 @@ function PresupuestoModal({ presupuestoId, onClose, onRecotizado }) {
                   className="pres-modal__item-agregar"
                   onClick={() => agregarItem(item)}
                   disabled={!item.disponible || agregados.has(item.id)}
-                  aria-label={`Agregar ${item.nombre_comercial} al carrito`}
+                  aria-label={`Agregar ${item.nombre_comercial || item.nombre || item.nombre_manual || "Ítem manual"} al carrito`}
                 >
                   {agregados.has(item.id) ? '✓' : <ShoppingCart size={15} />}
                 </button>

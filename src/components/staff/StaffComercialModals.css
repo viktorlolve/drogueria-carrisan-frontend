@@ -360,3 +360,30 @@
 @media (prefers-reduced-motion: reduce) {
   .pcp-buscador, .pcp-item, .pcp-fila-cantidad button, .pcp-btn { transition: none; }
 }
+/* Línea manual en presupuesto */
+.pcp-manual { margin-top: 12px; padding: 10px; border: 1px dashed #cbd5e1; border-radius: 10px; background: #f8fafc; }
+.pcp-manual__label { margin: 0 0 8px; font-size: 0.8rem; font-weight: 700; color: #475569; }
+.pcp-manual__row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pcp-manual__input { flex: 1 1 160px; min-width: 0; border: 1px solid #dbe2ea; border-radius: 8px; padding: 9px 10px; font: inherit; font-size: 0.9rem; background: #fff; }
+.pcp-manual__input--precio { flex: 0 1 130px; }
+.pcp-manual__btn { white-space: nowrap; }
+.pcp-fila--manual { background: #fcfcff; }
+.pcp-fila-nombre-input { width: 100%; border: 1px solid #dbe2ea; border-radius: 6px; padding: 6px 8px; font: inherit; font-size: 0.9rem; margin-bottom: 4px; }
+.pcp-fila-precio--manual { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pcp-fila-precio-input { width: 96px; border: 1px solid #dbe2ea; border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 0.85rem; }
+.pcp-badge-manual { display: inline-block; padding: 1px 7px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-size: 0.72rem; font-weight: 700; }
+
+@media (max-width: 560px) {
+  .pcp-manual__row { flex-direction: column; align-items: stretch; }
+  .pcp-manual__input--precio { flex-basis: auto; width: 100%; }
+  .pcp-manual__btn { width: 100%; justify-content: center; }
+  .pcp-fila { flex-wrap: wrap; }
+  .pcp-fila-info { flex-basis: 100%; }
+  .pcp-fila-cantidad { order: 2; }
+  .pcp-fila-subtotal { order: 3; margin-left: auto; }
+  .pcp-fila-quitar { order: 4; }
+  .pcp-fila-precio-input { width: 88px; }
+  .pcp-footer { flex-direction: column-reverse; }
+  .pcp-footer .pcp-btn { width: 100%; justify-content: center; }
+  .pcp-cliente-chip { flex-wrap: wrap; }
+}

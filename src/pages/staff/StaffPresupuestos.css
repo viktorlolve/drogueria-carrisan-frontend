@@ -271,3 +271,89 @@
   .spd-acciones { flex-direction: column-reverse; }
   .spd-btn { width: 100%; justify-content: center; }
 }
+/* Buscador + acciones de lista */
+.spu-buscar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--stf-borde, #e5e7eb);
+  background: #fff;
+  border-radius: 8px;
+  padding: 0 10px;
+  min-width: 260px;
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+.spu-buscar svg { color: #64748b; flex-shrink: 0; }
+.spu-buscar__input {
+  border: 0 !important;
+  padding-left: 0 !important;
+  min-width: 0;
+  width: 100%;
+  box-shadow: none !important;
+}
+
+.spu-card { align-items: stretch; gap: 10px; }
+.spu-card__main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 1 1 220px;
+  min-width: 0;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.spu-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.spu-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--stf-borde, #dbe2ea);
+  background: #fff;
+  color: #475569;
+  cursor: pointer;
+  text-decoration: none;
+}
+.spu-icon-btn:hover:not(:disabled) { background: #f8fafc; color: var(--stf-indigo, #0f172a); }
+.spu-icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.spu-icon-btn--danger:hover:not(:disabled) { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
+
+.spd-acciones--wrap { justify-content: flex-start; }
+.spd-btn--danger { color: #b91c1c; border-color: #fecaca; }
+.spd-btn--danger:hover:not(:disabled) { background: #fef2f2; }
+.spd-badge-manual {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-style: normal;
+  vertical-align: middle;
+}
+
+@media (max-width: 560px) {
+  .spu-toolbar { align-items: stretch; }
+  .spu-buscar { max-width: none; width: 100%; }
+  .spu-toolbar .sp-input, .spu-toolbar .sc-btn { width: 100%; }
+  .spu-card { flex-direction: column; align-items: stretch; }
+  .spu-card__main { width: 100%; }
+  .spu-card__actions { justify-content: flex-start; }
+}
