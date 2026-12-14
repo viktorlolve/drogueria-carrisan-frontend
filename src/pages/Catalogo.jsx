@@ -90,6 +90,8 @@ const SINONIMOS_BUSQUEDA = {
   // Tabla de vitaminas: palabra clave del usuario -> molécula que se consulta al backend
   // Claves normalizadas (sin espacios, sin acentos, minúsculas). Se aceptan tanto
   // "vitamina X" como "vit X" y la forma compacta "vitaminaX"/"vitX".
+  // Bromhexina
+  'bromexina': 'Bromhexina',
   // B1 — Tiamina
   'vitaminab1': 'Tiamina',
   'vitb1': 'Tiamina',
